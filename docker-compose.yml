@@ -1,0 +1,46 @@
+
+services:
+  app:
+    build:
+      context: .docker/php
+    container_name: e-commerce-app
+    volumes:
+      - ./:/var/www/html
+    ports:
+      - "9000:9000"
+    networks:
+      - e_commerce
+
+  web:
+    image: nginx:latest
+    container_name: e-commerce-nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html
+      - .docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+    networks:
+      - e_commerce
+
+  db:
+    image: mysql:8.0
+    container_name: e-commerce-db
+    environment:
+      MYSQL_ROOT_PASSWORD: pXz2Lm3Cl2F0
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db-data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    networks:
+      - e_commerce
+
+volumes:
+  db-data:
+
+networks:
+  e_commerce:
